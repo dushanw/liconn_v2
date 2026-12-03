@@ -1,7 +1,7 @@
 # Faster flood-filling networks for light-microscopy connectomics
 
-Code for the preprint **Toward whole-brain light-microscopy connectomics: how to accelerate accurate
-neuron tracing** (D. N. Wadduwage; bioRxiv link to be added).
+Code for the preprint **Accelerating neuron reconstruction toward whole-brain light-microscopy
+connectomics** (D. N. Wadduwage; bioRxiv link to be added).
 
 ![A neuron traced by FFN in the public LICONN data](docs/images/trace_example.png)
 
