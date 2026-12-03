@@ -78,3 +78,17 @@ re-run matched them; the last line of each job log repeats the crop's panes and 
 
 Three neurons cannot represent 4,579; the per-method statistics are in Table 1 and Fig. 6. Voxels are
 drawn as cubes in the crop grid, without anisotropic scaling.
+
+## Merge example (added 2026-12-03, after the figure was made)
+
+None of the three drawn objects shows a merge, so the owner asked for a fourth object that does. It is
+not part of the random draw above and is labelled as chosen to show a merge.
+
+- **Pool:** the 4,579 test objects in which at least one method's test record has a merge (another
+  labelled object of at least 1,000 voxels in the segment): the B200 records of F1, F5, S10, P2 and Q2
+  (unseen-20261104) and SegNeuron's B200 record (unseen-b200-segneuron-20261106). 1,742 objects.
+- **Draw:** one object, `numpy.random.default_rng(20261203).integers(len(pool))`, over the pool in the
+  test's object order (`liconn_v2.figure_neurons.draw_merge`). No score other than the merge flag is used.
+- **Run:** as for the three, with `--merge-example`, into a new folder (figneurons-merge-20261203); the
+  checks against the test's records are unchanged.
+- **Drawn (computed locally before the run):** crop 50, object 67557.

@@ -91,6 +91,18 @@ def save(folder: Path, object_id: int, method: str, pane: tuple, stats: dict) ->
   return name
 
 
+def merged_objects(test_dir: Path, sn_dir: Path) -> set:
+  """(crop, object_id) of every test object with a merge in any method's test record (B200 runs)."""
+  out = set()
+  for c in unseen.CROPS:
+    for m in fn.TRACERS:
+      recs = json.loads((test_dir / f'crop-{c:02d}' / f'{m}.json').read_text())['run']['records']
+      out |= {(c, int(r['object_id'])) for r in recs if fn.has_merge(r)}
+    recs = json.loads((sn_dir / f'crop-{c:02d}' / 'segneuron.json').read_text())['objects']
+    out |= {(c, int(r['object_id'])) for r in recs if fn.has_merge(r)}
+  return out
+
+
 def main():
   ap = argparse.ArgumentParser()
   ap.add_argument('--run-dir', type=Path, required=True)
@@ -100,10 +112,15 @@ def main():
   ap.add_argument('--out', type=Path, required=True)
   ap.add_argument('--methods', nargs='+', choices=fn.METHODS, default=list(fn.METHODS),
                   help='a subset, each in its own process as in the test; merged into figure.json')
+  ap.add_argument('--merge-example', action='store_true',
+                  help='the added object, drawn among test objects with a merge (fn.draw_merge), instead of the three')
   args = ap.parse_args()
   k = args.crop
   ids = {c: json.loads((args.test_dir / f'crop-{c:02d}' / 'F1.json').read_text())['object_ids'] for c in unseen.CROPS}
-  drawn = [o for c, o in fn.draw(ids) if c == k]
+  if args.merge_example:
+    drawn = [o for c, o in [fn.draw_merge(ids, merged_objects(args.test_dir, args.sn_dir))] if c == k]
+  else:
+    drawn = [o for c, o in fn.draw(ids) if c == k]
   if not drawn:
     raise ValueError(f'no drawn object on crop {k}')
   raw, gt = ru.load_crop(k, None)  # crops 41-50 only, sha256 checked

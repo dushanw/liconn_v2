@@ -28,6 +28,28 @@ def draw(object_ids: dict, population: int = POPULATION) -> list:
   return [flat[int(i)] for i in picks]
 
 
+MERGE_SEED = 20261203  # the added merge example (docs/figure_neurons_design.md, 'Merge example')
+
+
+def has_merge(record: dict) -> bool:
+  """A test record with at least one merge: another labelled object of >= 1,000 voxels in the segment.
+  Tracer records count merges; SegNeuron's list them."""
+  m = record['merges']
+  return (len(m) if isinstance(m, list) else int(m)) > 0
+
+
+def draw_merge(object_ids: dict, merged: set, population: int = POPULATION) -> tuple:
+  """One more figure object, drawn at random among the test objects in which at least one method has a
+  merge. merged: the (crop, object_id) pairs with a merge. The draw uses the test's object order only."""
+  flat = [(k, int(o)) for k in unseen.CROPS for o in object_ids[k]]
+  if len(flat) != population or len(set(flat)) != population:
+    raise ValueError(f'{len(flat)} objects ({len(set(flat))} distinct), not the test\'s {population}')
+  pool = [x for x in flat if x in merged]
+  if not pool:
+    raise ValueError('no test object has a merge')
+  return pool[int(np.random.default_rng(MERGE_SEED).integers(len(pool)))]
+
+
 def check_trace(mine: dict, test: dict) -> None:
   """A re-traced object against the test's record of the same object and method."""
   for key in ('object_id', 'steps', 'mask_sha256', 'history_sha256'):

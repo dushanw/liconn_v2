@@ -30,6 +30,24 @@ class DrawTest(unittest.TestCase):
     for k, o in a:
       self.assertIn(o, ids()[k])
 
+  def test_draw_merge_is_fixed_and_draws_only_merged_objects(self):
+    merged = {(41, 41000), (44, 44003), (50, 50004)}
+    a = fn.draw_merge(ids(), merged, population=50)
+    self.assertEqual(a, fn.draw_merge(ids(), merged, population=50))
+    self.assertIn(a, merged)
+    pool = [x for x in [(k, o) for k, v in ids().items() for o in v] if x in merged]
+    self.assertEqual(a, pool[int(np.random.default_rng(20261203).integers(len(pool)))])
+    with self.assertRaises(ValueError):
+      fn.draw_merge(ids(), set(), population=50)
+    with self.assertRaises(ValueError):
+      fn.draw_merge(ids(), merged)  # 50 objects, not the test's 4,579
+
+  def test_has_merge_reads_counts_and_lists(self):
+    self.assertTrue(fn.has_merge({'merges': 2}))
+    self.assertFalse(fn.has_merge({'merges': 0}))
+    self.assertTrue(fn.has_merge({'merges': [[215843, 49095]]}))
+    self.assertFalse(fn.has_merge({'merges': []}))
+
   def test_draw_refuses_another_population(self):
     with self.assertRaises(ValueError):
       fn.draw(ids())  # 50 objects, not the test's 4,579
